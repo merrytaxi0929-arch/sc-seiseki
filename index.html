@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SC成績帳</title>
+<meta name="apple-mobile-web-app-title" content="SC成績帳">
+<meta name="application-name" content="SC成績帳">
+<meta name="theme-color" content="#e0352a">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+<style>
+  body { margin: 0; min-height: 100vh; font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; background: linear-gradient(175deg, #e03a2c, #e8584a 40%, #f4b0ab) fixed; color: #1b1f45; }
+  .wrap { max-width: 460px; margin: 0 auto; padding: 28px 18px 40px; text-align: center; }
+  img { width: 128px; height: 128px; border-radius: 28px; border: 3px solid #fff; box-shadow: 0 6px 0 #1f2350; }
+  h1 { font-size: 26px; margin: 20px 0 0; color: #fff; text-shadow: 0 2px 0 #1f2350; }
+  .card { background: #fff; border-radius: 16px; padding: 18px; margin-top: 20px; text-align: left; font-size: 17px; line-height: 1.7; }
+  h2 { font-size: 19px; margin: 0 0 8px; }
+  ol { margin: 0; padding-left: 1.4em; }
+  li { margin: 8px 0; }
+  .btn { display: block; margin-top: 20px; padding: 17px; border-radius: 14px; background: #1f2350; border: 2px solid #fff; color: #fff; font-size: 18px; font-weight: bold; text-decoration: none; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img src="icon-512.png" alt="">
+  <h1>SC成績帳</h1>
+  <p class="card" id="going" hidden>アプリを開いています…</p>
+  <p class="card" id="noKey" hidden>この入口には、専用の情報が入っていません。管理者から届いた「ホーム画面用URL」を、もう一度開いてください。</p>
+  <div id="guide" hidden>
+    <div class="card">
+      <h2>はじめに、ホーム画面に追加してください</h2>
+      <ol id="ios">
+        <li>Safariで開いて、<b>共有ボタン</b>（四角から矢印が出ているマーク）を押す</li>
+        <li><b>「ホーム画面に追加」</b>を押す</li>
+        <li>右上の<b>「追加」</b>を押す</li>
+      </ol>
+      <ol id="android" hidden>
+        <li>Chromeで開いて、右上の <b>︙</b> を押す</li>
+        <li><b>「ホーム画面に追加」</b>を押す</li>
+        <li><b>「追加」</b>を押す</li>
+      </ol>
+      <p style="margin:10px 0 0">次からは、「SC」のアイコンを押すとすぐに開きます。このURLは、ほかの人に送らないでください。</p>
+    </div>
+    <a class="btn" id="open" href="#">今すぐアプリを開く</a>
+  </div>
+</div>
+<script>
+(function () {
+  // 専用の情報は「#a=アプリの番号&k=鍵」で受け取る（#のうしろは、このページのサーバーには送られない）
+  function $(id) { return document.getElementById(id); }
+  function get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
+  var h = new URLSearchParams(location.hash.slice(1));
+  var app = (h.get('a') || '').replace(/[^\w-]/g, ''), key = (h.get('k') || '').replace(/\W/g, '');
+  if (app && key) { set('sc_app', app); set('sc_key', key); } else { app = get('sc_app'); key = get('sc_key'); }
+  if (!app || !key) { $('noKey').hidden = false; return; }
+  var dest = 'https://script.google.com/macros/s/' + app + '/exec?k=' + key;
+  // ホーム画面のアイコンから開いたときは、すぐアプリへ
+  if (new URLSearchParams(location.search).get('go') === '1' || window.navigator.standalone === true) {
+    $('going').hidden = false; location.replace(dest); return;
+  }
+  // はじめて開いたときは案内を出す。ホーム画面に追加されるURLには「?go=1」を付けておく
+  try { history.replaceState(null, '', location.pathname + '?go=1#a=' + app + '&k=' + key); } catch (e) { }
+  if (/Android/i.test(navigator.userAgent)) { $('ios').hidden = true; $('android').hidden = false; }
+  $('open').href = dest;
+  $('guide').hidden = false;
+})();
+</script>
+</body>
+</html>
